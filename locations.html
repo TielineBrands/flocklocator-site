@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Camera Locations by City | FlockLocator</title>
+<meta name="description" content="Browse community-verified ALPR camera maps by city. Find Flock Safety and other license plate reader camera locations near you.">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3500052103771400" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f1efe6; --surface: #ffffff; --surface-2: #f7f5ec; --line: #b9c4ad;
+    --text: #2b3a2e; --text-dim: #5f6b58; --amber: #3e6259; --amber-dim: #2f4a42; --sienna: #b0532a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: max(16px, env(safe-area-inset-top)) 24px 16px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 500; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 19px; font-weight: 600; color: var(--amber); text-decoration: none; }
+  .logo .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sienna); }
+  nav.desktop-nav { display: flex; gap: 24px; font-size: 13px; }
+  nav.desktop-nav a { color: var(--text-dim); text-decoration: none; text-transform: uppercase; letter-spacing: 1px; }
+  nav.desktop-nav a:hover, nav.desktop-nav a.active { color: var(--amber); }
+  .hamburger { display: none; -webkit-appearance: none; appearance: none; align-items: center; justify-content: center; width: 40px; height: 40px; min-width: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; padding: 0; font-size: 20px; line-height: 1; color: var(--text); -webkit-tap-highlight-color: transparent; }
+  .nav-overlay { display: none; position: fixed; inset: 0; background: rgba(43,58,46,0.35); z-index: 900; }
+  .nav-overlay.open { display: block; }
+  .mobile-nav { position: fixed; top: 0; left: -260px; width: 230px; height: 100%; background: var(--surface); border-right: 1px solid var(--line); z-index: 950; padding: max(22px, env(safe-area-inset-top)) 18px 22px; transition: left 0.25s ease; display: flex; flex-direction: column; gap: 2px; }
+  .mobile-nav.open { left: 0; }
+  .mobile-nav .mobile-nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .mobile-nav .close-btn { background: none; border: none; font-size: 24px; color: var(--text-dim); cursor: pointer; padding: 4px 8px; }
+  .mobile-nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; padding: 13px 10px; border-radius: 6px; }
+  .mobile-nav a.active, .mobile-nav a:hover { color: var(--amber); background: var(--surface-2); }
+  @media (max-width: 720px) { header nav.desktop-nav { display: none; } .hamburger { display: flex; } }
+
+  main { max-width: 780px; margin: 0 auto; padding: 34px 20px 40px; }
+  h1 { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 26px; margin: 0 0 10px; }
+  .lede { color: var(--text-dim); font-size: 14px; line-height: 1.7; margin-bottom: 28px; max-width: 600px; }
+
+  .city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .city-card { display: block; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--text); }
+  .city-card:hover { border-color: var(--amber); }
+  .city-card .city-name { font-size: 15px; font-weight: 700; }
+  .city-card .city-state { font-size: 12px; color: var(--text-dim); }
+
+  .request-note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--amber-dim); background: var(--surface); font-size: 12.5px; line-height: 1.7; color: var(--text-dim); border-radius: 4px; }
+
+  footer { text-align: center; padding: 24px 20px 40px; font-size: 11px; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; border-top: 1px solid var(--line); }
+  footer a { color: var(--amber-dim); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo"><span class="dot"></span> FLOCKLOCATOR</a>
+  <nav class="desktop-nav">
+    <a href="index.html">Map</a>
+    <a href="navigate.html">Navigate</a>
+    <a href="news.html">News</a>
+    <a href="locations.html" class="active">Locations</a>
+    <a href="privacy.html">Protect Yourself</a>
+  </nav>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">&#9776;</button>
+</header>
+
+<div class="nav-overlay" id="navOverlay"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-header">
+    <span style="font-family:Georgia,serif;font-style:italic;color:var(--amber);font-size:17px;">Menu</span>
+    <button class="close-btn" id="closeNavBtn" aria-label="Close menu">&times;</button>
+  </div>
+  <a href="index.html">Map</a>
+  <a href="navigate.html">Navigate</a>
+  <a href="news.html">News</a>
+  <a href="locations.html" class="active">Locations</a>
+  <a href="privacy.html">Protect Yourself</a>
+</nav>
+<script>
+(function(){
+  var h=document.getElementById('hamburgerBtn'),m=document.getElementById('mobileNav'),o=document.getElementById('navOverlay'),c=document.getElementById('closeNavBtn');
+  function open(){m.classList.add('open');o.classList.add('open');}
+  function close(){m.classList.remove('open');o.classList.remove('open');}
+  h&&h.addEventListener('click',open); c&&c.addEventListener('click',close); o&&o.addEventListener('click',close);
+})();
+</script>
+
+<main>
+  <h1>Browse Camera Locations by City</h1>
+  <p class="lede">FlockLocator's live map covers the whole country, but these city pages give you a focused view with local camera counts. Don't see your city yet? The full national map still has you covered.</p>
+
+  <div class="city-grid">
+    <a class="city-card" href="flock-cameras-atlanta-ga.html"><div class="city-name">Atlanta</div><div class="city-state">Georgia</div></a>
+    <a class="city-card" href="flock-cameras-dallas-tx.html"><div class="city-name">Dallas</div><div class="city-state">Texas</div></a>
+    <a class="city-card" href="flock-cameras-houston-tx.html"><div class="city-name">Houston</div><div class="city-state">Texas</div></a>
+    <a class="city-card" href="flock-cameras-memphis-tn.html"><div class="city-name">Memphis</div><div class="city-state">Tennessee</div></a>
+    <a class="city-card" href="flock-cameras-nashville-tn.html"><div class="city-name">Nashville</div><div class="city-state">Tennessee</div></a>
+    <a class="city-card" href="flock-cameras-charlotte-nc.html"><div class="city-name">Charlotte</div><div class="city-state">North Carolina</div></a>
+    <a class="city-card" href="flock-cameras-oklahoma-city-ok.html"><div class="city-name">Oklahoma City</div><div class="city-state">Oklahoma</div></a>
+    <a class="city-card" href="flock-cameras-baton-rouge-la.html"><div class="city-name">Baton Rouge</div><div class="city-state">Louisiana</div></a>
+    <a class="city-card" href="flock-cameras-san-jose-ca.html"><div class="city-name">San Jose</div><div class="city-state">California</div></a>
+    <a class="city-card" href="flock-cameras-norfolk-va.html"><div class="city-name">Norfolk</div><div class="city-state">Virginia</div></a>
+    <a class="city-card" href="flock-cameras-kansas-city-mo.html"><div class="city-name">Kansas City</div><div class="city-state">Missouri</div></a>
+    <a class="city-card" href="flock-cameras-louisville-ky.html"><div class="city-name">Louisville</div><div class="city-state">Kentucky</div></a>
+    <a class="city-card" href="flock-cameras-columbus-oh.html"><div class="city-name">Columbus</div><div class="city-state">Ohio</div></a>
+    <a class="city-card" href="flock-cameras-phoenix-az.html"><div class="city-name">Phoenix</div><div class="city-state">Arizona</div></a>
+    <a class="city-card" href="flock-cameras-jacksonville-fl.html"><div class="city-name">Jacksonville</div><div class="city-state">Florida</div></a>
+  </div>
+
+  <div class="request-note">
+    More cities are added regularly. The map on every page — including these city pages — pulls live data for whatever area you're viewing, so you're never limited to just the cities listed here.
+  </div>
+</main>
+
+<footer>
+  FLOCKLOCATOR.COM — COMMUNITY CAMERA MAP — NOT AFFILIATED WITH FLOCK SAFETY, INC.<br>
+  <a href="index.html">Map</a> &nbsp;·&nbsp; <a href="privacy-policy.html">Privacy Policy</a>
+</footer>
+
+</body>
+</html>

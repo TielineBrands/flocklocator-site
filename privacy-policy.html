@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Privacy Policy — FlockLocator</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3500052103771400" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f1efe6; --surface: #ffffff; --line: #b9c4ad;
+    --text: #2b3a2e; --text-dim: #5f6b58; --amber: #3e6259; --amber-dim: #2f4a42; --sienna: #b0532a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: max(16px, env(safe-area-inset-top)) 24px 16px; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 19px; font-weight: 600; letter-spacing: 0.3px; text-decoration: none; color: var(--amber); }
+  .logo .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sienna); }
+  nav { display: flex; gap: 24px; font-size: 13px; }
+  nav a { color: var(--text-dim); text-decoration: none; text-transform: uppercase; letter-spacing: 1px; }
+  nav a:hover { color: var(--amber); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 48px 24px 60px; font-size: 13.5px; line-height: 1.8; color: var(--text-dim); }
+  h1 { color: var(--text); font-size: 24px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .updated { font-size: 11px; letter-spacing: 1.5px; color: var(--amber-dim); text-transform: uppercase; margin-bottom: 32px; }
+  h2 { color: var(--amber); font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; margin: 32px 0 10px; }
+  p { margin: 0 0 14px; }
+  a { color: var(--amber-dim); }
+  .contact-box { margin-top: 34px; padding: 16px 18px; border-left: 3px solid var(--amber-dim); background: var(--surface); color: var(--text); }
+
+  footer { text-align: center; padding: 26px 24px 40px; font-size: 11px; letter-spacing: 1.5px; color: var(--text-dim); text-transform: uppercase; border-top: 1px solid var(--line); }
+  footer a { color: var(--amber-dim); text-decoration: none; }
+  footer a:hover { color: var(--amber); }
+
+  /* Mobile navigation drawer */
+  .hamburger {
+    display: none; -webkit-appearance: none; appearance: none;
+    align-items: center; justify-content: center;
+    width: 40px; height: 40px; min-width: 40px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+    cursor: pointer; padding: 0; font-size: 20px; line-height: 1; color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-overlay { display: none; position: fixed; inset: 0; background: rgba(43,58,46,0.35); z-index: 900; }
+  .nav-overlay.open { display: block; }
+  .mobile-nav {
+    position: fixed; top: 0; left: -260px; width: 230px; height: 100%; background: var(--surface);
+    border-right: 1px solid var(--line); z-index: 950; padding: max(22px, env(safe-area-inset-top)) 18px 22px; transition: left 0.25s ease;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .mobile-nav.open { left: 0; }
+  .mobile-nav .mobile-nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .mobile-nav .close-btn { background: none; border: none; font-size: 24px; line-height: 1; color: var(--text-dim); cursor: pointer; padding: 4px 8px; }
+  .mobile-nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 15px; padding: 13px 10px;
+    border-radius: 6px; letter-spacing: .3px;
+  }
+  .mobile-nav a.active, .mobile-nav a:hover { color: var(--amber); background: var(--surface-2); }
+
+  @media (max-width: 720px) {
+    header nav.desktop-nav { display: none; }
+    .hamburger { display: flex; }
+    header { padding: 14px 16px; }
+  }
+
+  @media (max-width: 480px) {
+    main { padding: 32px 16px 40px; }
+    h1 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo"><span class="dot"></span> FLOCKLOCATOR</a>
+  <nav class="desktop-nav">
+    <a href="index.html">Map</a>
+    <a href="navigate.html">Navigate</a>
+    <a href="news.html">News</a>
+    <a href="locations.html">Locations</a>
+    <a href="privacy.html">Protect Yourself</a>
+    <a href="privacy-policy.html" class="active">Privacy Policy</a>
+  </nav>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">&#9776;</button>
+</header>
+
+<div class="nav-overlay" id="navOverlay"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-header">
+    <span style="font-family:Georgia,serif;font-style:italic;color:var(--amber);font-size:17px;">Menu</span>
+    <button class="close-btn" id="closeNavBtn" aria-label="Close menu" style="-webkit-appearance:none;appearance:none;">&times;</button>
+  </div>
+    <a href="index.html">Map</a>
+    <a href="navigate.html">Navigate</a>
+    <a href="news.html">News</a>
+    <a href="locations.html">Locations</a>
+    <a href="privacy.html">Protect Yourself</a>
+    <a href="privacy-policy.html" class="active">Privacy Policy</a>
+</nav>
+<script>
+(function(){
+  var h = document.getElementById('hamburgerBtn'), m = document.getElementById('mobileNav'),
+      o = document.getElementById('navOverlay'), c = document.getElementById('closeNavBtn');
+  function open(){ m.classList.add('open'); o.classList.add('open'); }
+  function close(){ m.classList.remove('open'); o.classList.remove('open'); }
+  h && h.addEventListener('click', open);
+  c && c.addEventListener('click', close);
+  o && o.addEventListener('click', close);
+})();
+</script>
+
+
+<main>
+  <h1>Privacy Policy</h1>
+  <div class="updated">Last updated: July 25, 2026</div>
+
+  <p>FlockLocator ("we," "our," or "the site") operates flocklocator.com, a community-maintained map of publicly reported surveillance camera locations. This policy explains what information we collect and how it's used.</p>
+
+  <h2>Information We Collect</h2>
+  <p>We collect standard, non-identifying analytics data (such as approximate location by IP, browser type, and pages visited) to understand site usage. If you submit a camera location, we store the coordinates and any description you provide — we do not require an account or personal information to submit a report.</p>
+
+  <h2>Cookies &amp; Advertising</h2>
+  <p>This site may display ads served by third-party advertising partners, including Google AdSense. These partners may use cookies or similar technologies to serve ads based on your prior visits to this or other websites. You can opt out of personalized advertising through your browser settings or via the <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> page.</p>
+
+  <h2>How We Use Information</h2>
+  <p>Data is used to operate and improve the map, display relevant advertising, and maintain the accuracy of community-submitted locations. We do not sell personal information to third parties.</p>
+
+  <h2>Third-Party Links</h2>
+  <p>Our Privacy Tools page contains links to third-party services, some of which are affiliate links that may earn us a commission. We are not responsible for the privacy practices of those external sites — review their own policies before providing any information.</p>
+
+  <h2>Your Choices</h2>
+  <p>You may use this site without submitting any personal information. If you'd like a previously submitted camera report reviewed or removed, contact us using the information below.</p>
+
+  <h2>Changes to This Policy</h2>
+  <p>We may update this policy periodically. Continued use of the site after changes are posted constitutes acceptance of the updated policy.</p>
+
+  <div class="contact-box">
+    Questions about this policy? Reach us at <a href="mailto:admin@flocklocator.com">admin@flocklocator.com</a>.
+  </div>
+</main>
+
+<footer>
+  FLOCKLOCATOR.COM — COMMUNITY CAMERA MAP — NOT AFFILIATED WITH FLOCK SAFETY, INC.<br>
+  <a href="index.html">Map</a> &nbsp;·&nbsp; <a href="privacy.html">Protect Yourself</a>
+</footer>
+
+</body>
+</html>
