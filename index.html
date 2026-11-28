@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
   :root {
-  :root {
     --bg: #f1efe6;
     --surface: #ffffff;
     --surface-2: #f7f5ec;
@@ -249,7 +248,7 @@
     <input id="search-input" type="text" placeholder="ENTER CITY, ADDRESS, OR ZIP CODE">
     <button id="search-btn">Scan Area</button>
   </div>
-  <div class="status" id="status">STANDING BY</div>
+  <div class="status" id="status">SEARCH A CITY OR ZOOM IN TO SCAN</div>
 </section>
 
 <div class="stats">
@@ -290,7 +289,7 @@
   <a class="fp-btn" href="https://deal.incogni.io/aff_c?offer_id=2&aff_id=2824" target="_blank" rel="noopener sponsored" style="display:inline-block;background-color:#3e6259;color:#ffffff;">Try Incogni →</a>
 </div>
 
-<a href="privacy.html" class="promo-card">
+<a class='promo-card' href='/privacy'>
   <div>
     <div class="promo-card-title">Cameras are one part of the picture.</div>
     <div class="promo-card-sub">See the tools we recommend for protecting the rest of your privacy →</div>
@@ -299,7 +298,7 @@
 
 <footer>
   FLOCKLOCATOR.COM — COMMUNITY CAMERA MAP — NOT AFFILIATED WITH FLOCK SAFETY, INC.<br>
-  <a href="privacy.html">Protect Yourself</a> &nbsp;·&nbsp; <a href="privacy-policy.html">Privacy Policy</a> &nbsp;·&nbsp; Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors
+  <a href='/privacy'>Protect Yourself</a> &nbsp;·&nbsp; <a href='/privacy-policy'>Privacy Policy</a> &nbsp;·&nbsp; Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -319,7 +318,6 @@
   const statusEl = document.getElementById('status');
   const totalEl = document.getElementById('stat-total');
   const visibleEl = document.getElementById('stat-visible');
-  let totalSeen = 0;
   let userLatLng = null;
 
   function setStatus(msg) { statusEl.textContent = msg; }
@@ -354,42 +352,119 @@
     });
   }
 
+  // ── Camera lookup with backup servers ──
+  // The free OpenStreetMap "Overpass" servers are often overloaded. We ask the
+  // main server first; if it hasn't answered in a few seconds we also ask a
+  // backup, and use whichever answers first. Results are cached so moving the
+  // map back to an area you've already seen is instant.
+  const OVERPASS_SERVERS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+  const STAGGER_MS = 3500;      // wait this long before also trying the next server
+  const SERVER_TIMEOUT_MS = 25000;
+  const MIN_SCAN_ZOOM = 9;      // big areas time out on every server
+  const overpassCache = new Map();
+  const seenCameraIds = new Set();
+  let scanId = 0;
+  let scanTimer = null;
+
+  async function askServer(url, query, signal) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'data=' + encodeURIComponent(query),
+      signal
+    });
+    if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+    const data = await res.json();               // "server busy" pages aren't JSON
+    if (!data || !Array.isArray(data.elements)) throw new Error(`${url} sent no data`);
+    return data;
+  }
+
+  // Ask servers one after another (staggered), first good answer wins.
+  function fetchCameras(query, myScan) {
+    return new Promise((resolve, reject) => {
+      const controllers = [];
+      let failures = 0, done = false, started = 0;
+      const finishAll = () => { done = true; controllers.forEach(c => c.abort()); };
+      const startNext = () => {
+        if (done || started >= OVERPASS_SERVERS.length) return;
+        const url = OVERPASS_SERVERS[started++];
+        if (started > 1 && myScan === scanId) setStatus('MAIN SERVER BUSY — TRYING BACKUP...');
+        const ac = new AbortController();
+        controllers.push(ac);
+        const timer = setTimeout(() => ac.abort(), SERVER_TIMEOUT_MS);
+        const nextTimer = setTimeout(startNext, STAGGER_MS);
+        askServer(url, query, ac.signal)
+          .then(data => { clearTimeout(timer); if (!done) { finishAll(); resolve(data); } })
+          .catch(err => {
+            clearTimeout(timer);
+            if (done) return;
+            console.warn('Camera server failed:', err.message || err);
+            failures++;
+            clearTimeout(nextTimer);
+            if (failures >= OVERPASS_SERVERS.length) { finishAll(); reject(new Error('All camera servers are busy')); }
+            else startNext();
+          });
+      };
+      startNext();
+    });
+  }
+
+  function drawCameras(elements) {
+    markersLayer.clearLayers();
+    let count = 0;
+    elements.forEach(el => {
+      if (el.lat && el.lon) {
+        const dir = el.tags && (el.tags['camera:direction'] || el.tags['direction']);
+        const icon = (dir !== undefined && dir !== null && dir !== '')
+          ? buildCameraIcon({ color: '#3e6259', pending: false, direction: parseInt(dir, 10) })
+          : amberIcon;
+        const marker = L.marker([el.lat, el.lon], { icon });
+        const name = (el.tags && (el.tags.name || el.tags.operator)) || 'Unverified Camera';
+        marker.bindPopup(`<b>${name}</b><br>Lat: ${el.lat.toFixed(5)}, Lon: ${el.lon.toFixed(5)}<br><span style="color:#5f6b58;">Community-tagged · unverified</span>`);
+        marker.addTo(markersLayer);
+        seenCameraIds.add(el.id);
+        count++;
+      }
+    });
+    totalEl.textContent = seenCameraIds.size;
+    visibleEl.textContent = count;
+    setStatus(count > 0 ? `${count} CAMERA(S) FOUND IN VIEW` : 'NO TAGGED CAMERAS IN THIS AREA');
+  }
+
   async function queryOverpass(bounds) {
-    setStatus('SCANNING AREA...');
-    const bbox = `${bounds.getSouth()},${bounds.getWest()},${bounds.getNorth()},${bounds.getEast()}`;
-    const query = `[out:json][timeout:20];(node["man_made"="surveillance"](${bbox});node["surveillance"="public"](${bbox}););out body;`;
-    try {
-      const res = await fetch('https://overpass-api.de/api/interpreter', {
-        method: 'POST',
-        body: query
-      });
-      const data = await res.json();
+    const myScan = ++scanId;
+    if (map.getZoom() < MIN_SCAN_ZOOM) {
       markersLayer.clearLayers();
-      let count = 0;
-      data.elements.forEach(el => {
-        if (el.lat && el.lon) {
-          const dir = el.tags && (el.tags['camera:direction'] || el.tags['direction']);
-          const icon = (dir !== undefined && dir !== null && dir !== '')
-            ? buildCameraIcon({ color: '#3e6259', pending: false, direction: parseInt(dir, 10) })
-            : amberIcon;
-          const marker = L.marker([el.lat, el.lon], { icon });
-          const name = (el.tags && (el.tags.name || el.tags.operator)) || 'Unverified Camera';
-          marker.bindPopup(`<b>${name}</b><br>Lat: ${el.lat.toFixed(5)}, Lon: ${el.lon.toFixed(5)}<br><span style="color:#5f6b58;">Community-tagged · unverified</span>`);
-          marker.addTo(markersLayer);
-          count++;
-        }
-      });
-      totalSeen += count;
-      totalEl.textContent = totalSeen;
-      visibleEl.textContent = count;
-      setStatus(count > 0 ? `${count} CAMERA(S) FOUND IN VIEW` : 'NO TAGGED CAMERAS IN THIS AREA');
+      visibleEl.textContent = '—';
+      setStatus('SEARCH A CITY OR ZOOM IN TO SCAN');
+      return;
+    }
+    const r = n => n.toFixed(3);
+    const bbox = `${r(bounds.getSouth())},${r(bounds.getWest())},${r(bounds.getNorth())},${r(bounds.getEast())}`;
+    if (overpassCache.has(bbox)) { drawCameras(overpassCache.get(bbox)); return; }
+    setStatus('SCANNING AREA...');
+    const query = `[out:json][timeout:25];(node["man_made"="surveillance"](${bbox});node["surveillance"="public"](${bbox}););out body;`;
+    try {
+      const data = await fetchCameras(query, myScan);
+      overpassCache.set(bbox, data.elements);
+      if (myScan !== scanId) return;             // user already moved the map again
+      drawCameras(data.elements);
     } catch (err) {
       console.error(err);
-      setStatus('SCAN ERROR — RETRY');
+      if (myScan === scanId) setStatus('CAMERA SERVERS BUSY — MOVE THE MAP OR TRY AGAIN IN A MINUTE');
     }
   }
 
-  map.on('moveend', () => { queryOverpass(map.getBounds()); loadCommunityReports(); });
+  // Wait until the map stops moving before scanning, so dragging doesn't fire
+  // a dozen requests at the servers.
+  map.on('moveend', () => {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => { queryOverpass(map.getBounds()); loadCommunityReports(); }, 600);
+  });
 
   navigator.geolocation && navigator.geolocation.watchPosition((pos) => {
     userLatLng = [pos.coords.latitude, pos.coords.longitude];
@@ -408,7 +483,7 @@
 
   async function doSearch() {
     const q = document.getElementById('search-input').value.trim();
-    if (!q) return;
+    if (!q) { setStatus('TYPE A CITY, ADDRESS, OR ZIP FIRST'); document.getElementById('search-input').focus(); return; }
     setStatus('LOCATING...');
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`);
